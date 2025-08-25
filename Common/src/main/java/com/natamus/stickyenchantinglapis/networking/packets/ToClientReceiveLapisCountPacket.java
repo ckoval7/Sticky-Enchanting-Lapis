@@ -23,14 +23,39 @@ public class ToClientReceiveLapisCountPacket {
 		this.enchantingTableZPosition = enchantingTableZPositionIn;
 	}
 
-	public static ToClientReceiveLapisCountPacket decode(FriendlyByteBuf buf) {
-		int lapisCountIn = buf.readInt();
-		int enchantingTableXPosition = buf.readInt();
-		int enchantingTableYPosition = buf.readInt();
-		int enchantingTableZPosition = buf.readInt();
+        public static ToClientReceiveLapisCountPacket decode(FriendlyByteBuf buf) {
+                int requiredBytes = Integer.BYTES * 4;
+                if (buf.readableBytes() < requiredBytes) {
+                        System.err.println("[" + Reference.NAME + "] ToClientReceiveLapisCountPacket: expected " + requiredBytes + " bytes but received " + buf.readableBytes());
+                        return new ToClientReceiveLapisCountPacket(0, 0, 0, 0);
+                }
 
-		return new ToClientReceiveLapisCountPacket(lapisCountIn, enchantingTableXPosition, enchantingTableYPosition, enchantingTableZPosition);
-	}
+                if (buf.readableBytes() < Integer.BYTES) {
+                        System.err.println("[" + Reference.NAME + "] ToClientReceiveLapisCountPacket: not enough data for lapis count");
+                        return new ToClientReceiveLapisCountPacket(0, 0, 0, 0);
+                }
+                int lapisCountIn = buf.readInt();
+
+                if (buf.readableBytes() < Integer.BYTES) {
+                        System.err.println("[" + Reference.NAME + "] ToClientReceiveLapisCountPacket: not enough data for X position");
+                        return new ToClientReceiveLapisCountPacket(0, 0, 0, 0);
+                }
+                int enchantingTableXPosition = buf.readInt();
+
+                if (buf.readableBytes() < Integer.BYTES) {
+                        System.err.println("[" + Reference.NAME + "] ToClientReceiveLapisCountPacket: not enough data for Y position");
+                        return new ToClientReceiveLapisCountPacket(0, 0, 0, 0);
+                }
+                int enchantingTableYPosition = buf.readInt();
+
+                if (buf.readableBytes() < Integer.BYTES) {
+                        System.err.println("[" + Reference.NAME + "] ToClientReceiveLapisCountPacket: not enough data for Z position");
+                        return new ToClientReceiveLapisCountPacket(0, 0, 0, 0);
+                }
+                int enchantingTableZPosition = buf.readInt();
+
+                return new ToClientReceiveLapisCountPacket(lapisCountIn, enchantingTableXPosition, enchantingTableYPosition, enchantingTableZPosition);
+        }
 
 	public void encode(FriendlyByteBuf buf) {
 		buf.writeInt(lapisCount);
